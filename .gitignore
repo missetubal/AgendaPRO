@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+*.log
+.DS_Store
+.expo/
+.expo-shared/
+web/dist/
+backend/dist/
+backend/coverage/
+backend/node_modules/
+web/node_modules/
+mobile/node_modules/

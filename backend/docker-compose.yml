@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: agendapro_db
+    environment:
+      POSTGRES_USER: agendapro
+      POSTGRES_PASSWORD: agendapro123
+      POSTGRES_DB: agendapro
+    ports:
+      - '5432:5432'
+    volumes:
+      - agendapro_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    container_name: agendapro_adminer
+    ports:
+      - '8080:8080'
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  agendapro_data:

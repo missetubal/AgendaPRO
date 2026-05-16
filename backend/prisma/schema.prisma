@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Estabelecimento {
+  id            String                 @id @default(uuid())
+  nome          String
+  tipo          String // barbearia | salao | consultorio
+  telefone      String
+  email         String                 @unique
+  endereco      String
+  logo          String?
+  plano         String                 @default("free") // free | pro | premium
+  slug          String?                @unique          // adicionado na migração
+  ativo         Boolean                @default(true)
+  createdAt     DateTime               @default(now())
+  colaboradores Colaborador[]
+  servicos      Servico[]
+  clientes      Cliente[]
+  agendamentos  Agendamento[]
+  horarios      HorarioFuncionamento[]
+  refreshTokens RefreshToken[]
+}
+
+model Colaborador {
+  id                 String               @id @default(uuid())
+  nome               String
+  email              String               @unique
+  senha              String
+  telefone           String
+  foto               String?
+  role               String               @default("colaborador") // admin | colaborador
+  ativo              Boolean              @default(true)
+  estabelecimentoId  String
+  estabelecimento    Estabelecimento      @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+  agendamentos       Agendamento[]
+  servicosOferecidos ColaboradorServico[]
+  createdAt          DateTime             @default(now())
+}
+
+model Servico {
+  id                String               @id @default(uuid())
+  nome              String
+  descricao         String?
+  duracao           Int // em minutos
+  preco             Float
+  ativo             Boolean              @default(true)
+  estabelecimentoId String
+  estabelecimento   Estabelecimento      @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+  agendamentos      Agendamento[]
+  colaboradores     ColaboradorServico[]
+}
+
+model ColaboradorServico {
+  colaboradorId String
+  servicoId     String
+  colaborador   Colaborador @relation(fields: [colaboradorId], references: [id], onDelete: Cascade)
+  servico       Servico     @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+
+  @@id([colaboradorId, servicoId])
+}
+
+model Cliente {
+  id                String          @id @default(uuid())
+  nome              String
+  email             String?
+  telefone          String
+  estabelecimentoId String
+  estabelecimento   Estabelecimento @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+  agendamentos      Agendamento[]
+  createdAt         DateTime        @default(now())
+}
+
+model Agendamento {
+  id                String          @id @default(uuid())
+  dataHora          DateTime
+  status            String          @default("pendente") // pendente | confirmado | cancelado | concluido
+  observacao        String?
+  clienteId         String
+  colaboradorId     String
+  servicoId         String
+  estabelecimentoId String
+  pagamentoId       String?
+  notificadoEm      DateTime?       // adicionado na migração
+  cliente           Cliente         @relation(fields: [clienteId], references: [id])
+  colaborador       Colaborador     @relation(fields: [colaboradorId], references: [id])
+  servico           Servico         @relation(fields: [servicoId], references: [id])
+  estabelecimento   Estabelecimento @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+  pagamento         Pagamento?      @relation(fields: [pagamentoId], references: [id])
+  createdAt         DateTime        @default(now())
+}
+
+model Pagamento {
+  id            String        @id @default(uuid())
+  valor         Float
+  metodo        String // pix | dinheiro | cartao
+  status        String        @default("pendente") // pendente | pago | reembolsado
+  pixQrCode     String?
+  pixCopiaECola String?
+  mercadoPagoId String?
+  agendamentos  Agendamento[]
+  createdAt     DateTime      @default(now())
+}
+
+model HorarioFuncionamento {
+  id                String          @id @default(uuid())
+  diaSemana         Int // 0=domingo, 6=sábado
+  horaAbertura      String // ex: "08:00"
+  horaFechamento    String // ex: "18:00"
+  ativo             Boolean         @default(true)
+  estabelecimentoId String
+  estabelecimento   Estabelecimento @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+}
+
+model RefreshToken {
+  id                String          @id @default(uuid())
+  token             String          @unique
+  colaboradorId     String
+  estabelecimentoId String
+  expiresAt         DateTime
+  revogado          Boolean         @default(false)
+  createdAt         DateTime        @default(now())
+  estabelecimento   Estabelecimento @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+}
