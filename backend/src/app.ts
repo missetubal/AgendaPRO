@@ -11,12 +11,17 @@ import servicoRoutes from './modules/servico/servico.routes.js';
 import agendamentoRoutes from './modules/agendamento/agendamento.routes.js';
 import clienteRoutes from './modules/cliente/cliente.routes.js';
 import pagamentoRoutes from './modules/pagamento/pagamento.routes.js';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './config/swagger.js';
 
 const app = express();
 
-const origensPermitidas = [env.frontendUrl, env.mobileUrl].filter(
-  (url): url is string => Boolean(url)
-);
+const origensPermitidas = [
+  env.frontendUrl,
+  env.mobileUrl,
+  'http://localhost:3333', // Swagger UI
+  'http://localhost:5555', // Prisma Studio
+].filter((url): url is string => Boolean(url));
 
 app.use(helmet());
 app.use(
@@ -24,12 +29,15 @@ app.use(
     origin: (origin, callback) => {
       if (!origin || origensPermitidas.includes(origin)) {
         callback(null, true);
-      } else {
+      }else if (env.nodeEnv === 'development') {
+        callback(null, true); // Permite todas as origens em desenvolvimento
+      }
+      else {
         callback(new Error('Origem não permitida pelo CORS'));
       }
     },
     credentials: true,
-  })
+  }),
 );
 
 app.use(
@@ -40,7 +48,7 @@ app.use(
       sucesso: false,
       mensagem: 'Muitas requisições. Tente novamente em 1 minuto.',
     },
-  })
+  }),
 );
 
 app.use(express.json({ limit: '10mb' }));
@@ -49,7 +57,27 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', servico: 'AgendaPRO API' });
 });
 
+// Swagger (sem autenticação)
+app.use(
+  '/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customSiteTitle: 'AgendaPRO API Docs',
+    customCss: '.swagger-ui .topbar { background-color: #1a1a2e; }',
+    swaggerOptions: {
+      persistAuthorization: true, // mantém o token entre recarregamentos
+    },
+  }),
+);
+
+// Rota para baixar o JSON da spec
+app.get('/docs.json', (_req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.send(swaggerSpec);
+});
+
 app.use('/api/auth', authRoutes);
+
 app.use('/api/estabelecimento', estabelecimentoRoutes);
 app.use('/api/colaboradores', colaboradorRoutes);
 app.use('/api/servicos', servicoRoutes);
