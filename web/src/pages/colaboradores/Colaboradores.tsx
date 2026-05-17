@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import api from '../../services/api.js';
-import Button from '../../components/ui/Button.jsx';
-import Modal from '../../components/ui/Modal.jsx';
-import Input from '../../components/ui/Input.jsx';
+import api from '../../services/api";
+import Button from '../../components/ui/Button";
+import Modal from '../../components/ui/Modal";
+import Input from '../../components/ui/Input";
 
 export default function Colaboradores() {
   const [lista, setLista] = useState([]);

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import api from '../../services/api.js';
-import { useAgendamento } from '../../hooks/useAgendamento.js';
-import Button from '../../components/ui/Button.jsx';
-import Input from '../../components/ui/Input.jsx';
+import api from '../../services/api";
+import { useAgendamento } from '../../hooks/useAgendamento";
+import Button from '../../components/ui/Button";
+import Input from '../../components/ui/Input";
 
 export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }) {
   const { criar, buscarDisponibilidade } = useAgendamento();

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import api from '../../services/api.js';
-import { useAuthStore } from '../../store/auth.store.js';
-import Button from '../../components/ui/Button.jsx';
-import Input from '../../components/ui/Input.jsx';
+import api from '../../services/api";
+import { useAuthStore } from '../../store/auth.store";
+import Button from '../../components/ui/Button";
+import Input from '../../components/ui/Input";
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 

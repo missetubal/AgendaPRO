@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { useAuthStore } from '../../store/auth.store.js';
+import { useAuthStore } from '../../store/auth.store';
 
 const links = [
   { to: '/dashboard', label: 'Dashboard', icon: '📊' },

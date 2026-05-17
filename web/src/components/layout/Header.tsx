@@ -1,6 +1,6 @@
-import { useAuth } from '../../hooks/useAuth.js';
-import { useAuthStore } from '../../store/auth.store.js';
-import Button from '../ui/Button.jsx';
+import { useAuth } from '../../hooks/useAuth';
+import { useAuthStore } from '../../store/auth.store';
+import Button from '../ui/Button';
 
 import { useLocation } from 'react-router-dom';
 

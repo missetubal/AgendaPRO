@@ -10,7 +10,7 @@ import {
 } from 'recharts';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useAgendamento } from '../../hooks/useAgendamento.js';
+import { useAgendamento } from '../../hooks/useAgendamento";
 
 const STATUS_CORES = {
   pendente: 'bg-yellow-100 text-yellow-800',

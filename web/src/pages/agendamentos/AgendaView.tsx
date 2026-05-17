@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import Calendar from '../../components/ui/Calendar.jsx';
-import Modal from '../../components/ui/Modal.jsx';
-import NovoAgendamento from './NovoAgendamento.jsx';
-import { useAgendamento } from '../../hooks/useAgendamento.js';
-import Button from '../../components/ui/Button.jsx';
+import Calendar from '../../components/ui/Calendar";
+import Modal from '../../components/ui/Modal";
+import NovoAgendamento from './NovoAgendamento";
+import { useAgendamento } from '../../hooks/useAgendamento";
+import Button from '../../components/ui/Button";
 
 export default function AgendaView() {
   const { listar, atualizarStatus } = useAgendamento();

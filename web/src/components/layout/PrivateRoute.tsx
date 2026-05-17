@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuthStore } from '../../store/auth.store.js';
-import Sidebar from './Sidebar.jsx';
-import Header from './Header.jsx';
+import { useAuthStore } from '../../store/auth.store';
+import Sidebar from './Sidebar';
+import Header from './Header';
 
 export default function PrivateRoute() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);

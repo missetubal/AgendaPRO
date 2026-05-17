@@ -1,31 +1,37 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api.js';
-import { useAuthStore } from '../store/auth.store.js';
+
+import api from '../services/api';
+import { useAuthStore } from '../store/auth.store';
+
+import type { LoginPayload, RegisterPayload } from '../types/index';
 
 export function useAuth() {
   const navigate = useNavigate();
-  const { login, logout, isAuthenticated, usuario, estabelecimento } = useAuthStore();
+  const { login, logout, isAuthenticated, usuario, estabelecimento } =
+    useAuthStore();
 
   const fazerLogin = useCallback(
-    async (email, senha) => {
-      const { data } = await api.post('/auth/login', { email, senha });
+    async (email: string, senha: string): Promise<void> => {
+      const payload: LoginPayload = { email, senha };
+      const { data } = await api.post('/auth/login', payload);
+      // Mantém lógica: backend retorna `dados` com accessToken/refreshToken/colaborador/estabelecimento
       login(data.dados);
       navigate('/dashboard');
     },
-    [login, navigate]
+    [login, navigate],
   );
 
   const registrar = useCallback(
-    async (payload) => {
+    async (payload: RegisterPayload): Promise<void> => {
       const { data } = await api.post('/auth/register', payload);
       login(data.dados);
       navigate('/dashboard');
     },
-    [login, navigate]
+    [login, navigate],
   );
 
-  const sair = useCallback(async () => {
+  const sair = useCallback(async (): Promise<void> => {
     const { refreshToken } = useAuthStore.getState();
     try {
       if (refreshToken) {

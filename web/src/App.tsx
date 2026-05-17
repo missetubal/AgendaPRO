@@ -1,13 +1,13 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useAuthStore } from './store/auth.store.js';
-import PrivateRoute from './components/layout/PrivateRoute.jsx';
-import Login from './pages/auth/Login.jsx';
-import Register from './pages/auth/Register.jsx';
-import Dashboard from './pages/dashboard/Dashboard.jsx';
-import AgendaView from './pages/agendamentos/AgendaView.jsx';
-import Colaboradores from './pages/colaboradores/Colaboradores.jsx';
-import Servicos from './pages/servicos/Servicos.jsx';
-import Configuracoes from './pages/configuracoes/Configuracoes.jsx';
+import { useAuthStore } from './store/auth.store';
+import PrivateRoute from './components/layout/PrivateRoute';
+import Login from './pages/auth/Login';
+import Register from './pages/auth/Register';
+import Dashboard from './pages/dashboard/Dashboard';
+import AgendaView from './pages/agendamentos/AgendaView';
+import Colaboradores from './pages/colaboradores/Colaboradores';
+import Servicos from './pages/servicos/Servicos';
+import Configuracoes from './pages/configuracoes/Configuracoes';
 
 function LayoutPrivado() {
   return <PrivateRoute />;
