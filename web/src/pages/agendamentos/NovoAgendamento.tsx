@@ -1,18 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ChangeEvent, FormEvent } from 'react';
 import { format } from 'date-fns';
-import api from '../../services/api";
-import { useAgendamento } from '../../hooks/useAgendamento";
-import Button from '../../components/ui/Button";
-import Input from '../../components/ui/Input";
+import api from '../../services/api';
+import { useAgendamento } from '../../hooks/useAgendamento';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import { Cliente, Servico, Colaborador, Slot, PagamentoMetodo } from '../../types';
 
-export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }) {
+interface NovoAgendamentoProps {
+  dataInicial?: Date;
+  onSucesso?: () => void;
+  onCancelar?: () => void;
+}
+
+interface FormState {
+  clienteId: string;
+  servicoId: string;
+  colaboradorId: string;
+  data: string;
+  hora: string;
+  observacao: string;
+  metodoPagamento: PagamentoMetodo;
+}
+
+export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }: NovoAgendamentoProps) {
   const { criar, buscarDisponibilidade } = useAgendamento();
-  const [clientes, setClientes] = useState([]);
-  const [servicos, setServicos] = useState([]);
-  const [colaboradores, setColaboradores] = useState([]);
-  const [slots, setSlots] = useState([]);
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [servicos, setServicos] = useState<Servico[]>([]);
+  const [colaboradores, setColaboradores] = useState<Colaborador[]>([]);
+  const [slots, setSlots] = useState<Slot[]>([]);
   const [buscaCliente, setBuscaCliente] = useState('');
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<FormState>({
     clienteId: '',
     servicoId: '',
     colaboradorId: '',
@@ -32,7 +49,7 @@ export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }) 
     ]).then(([c, s, col]) => {
       setClientes(c.data.dados);
       setServicos(s.data.dados);
-      setColaboradores(col.data.dados.filter((x) => x.ativo));
+      setColaboradores(col.data.dados.filter((x: Colaborador) => x.ativo));
     });
   }, []);
 
@@ -67,7 +84,7 @@ export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }) 
     setForm((f) => ({ ...f, clienteId: data.dados.id }));
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!form.hora) {
       setErro('Selecione um horário disponível');
@@ -86,7 +103,7 @@ export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }) 
         metodoPagamento: form.metodoPagamento,
       });
       onSucesso?.();
-    } catch (err) {
+    } catch (err: any) {
       setErro(err.response?.data?.mensagem || 'Erro ao criar');
     } finally {
       setCarregando(false);
@@ -98,7 +115,7 @@ export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }) 
       <Input
         label="Buscar cliente (nome/telefone)"
         value={buscaCliente}
-        onChange={(e) => setBuscaCliente(e.target.value)}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setBuscaCliente(e.target.value)}
       />
       <select
         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -146,7 +163,7 @@ export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }) 
         label="Data"
         type="date"
         value={form.data}
-        onChange={(e) => setForm((f) => ({ ...f, data: e.target.value, hora: '' }))}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, data: e.target.value, hora: '' }))}
         required
       />
 
@@ -175,7 +192,7 @@ export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }) 
       <select
         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
         value={form.metodoPagamento}
-        onChange={(e) => setForm((f) => ({ ...f, metodoPagamento: e.target.value }))}
+        onChange={(e) => setForm((f) => ({ ...f, metodoPagamento: e.target.value as PagamentoMetodo }))}
       >
         <option value="dinheiro">Dinheiro</option>
         <option value="pix">PIX</option>
@@ -185,7 +202,7 @@ export default function NovoAgendamento({ dataInicial, onSucesso, onCancelar }) 
       <Input
         label="Observação"
         value={form.observacao}
-        onChange={(e) => setForm((f) => ({ ...f, observacao: e.target.value }))}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, observacao: e.target.value }))}
       />
 
       {erro && <p className="text-sm text-red-600">{erro}</p>}

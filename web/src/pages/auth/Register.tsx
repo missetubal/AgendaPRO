@@ -1,12 +1,25 @@
-import { useState } from 'react';
+import { useState, FormEvent, ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
+import { EstabelecimentoTipo } from '../../types';
+
+interface RegisterForm {
+  nomeEstab: string;
+  tipo: EstabelecimentoTipo;
+  telefoneEstab: string;
+  emailEstab: string;
+  endereco: string;
+  nomeAdmin: string;
+  emailAdmin: string;
+  senha: string;
+  telefoneAdmin: string;
+}
 
 export default function Register() {
   const { registrar } = useAuth();
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<RegisterForm>({
     nomeEstab: '',
     tipo: 'barbearia',
     telefoneEstab: '',
@@ -20,11 +33,11 @@ export default function Register() {
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(false);
 
-  function atualizar(campo, valor) {
+  function atualizar(campo: keyof RegisterForm, valor: string) {
     setForm((f) => ({ ...f, [campo]: valor }));
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErro('');
     setCarregando(true);
@@ -44,7 +57,7 @@ export default function Register() {
           telefone: form.telefoneAdmin,
         },
       });
-    } catch (err) {
+    } catch (err: any) {
       setErro(err.response?.data?.mensagem || 'Falha no cadastro');
     } finally {
       setCarregando(false);
@@ -60,7 +73,7 @@ export default function Register() {
           <Input
             label="Nome do estabelecimento"
             value={form.nomeEstab}
-            onChange={(e) => atualizar('nomeEstab', e.target.value)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => atualizar('nomeEstab', e.target.value)}
             className="sm:col-span-2"
             required
           />
@@ -68,7 +81,7 @@ export default function Register() {
             <label className="mb-1 block text-sm font-medium">Tipo</label>
             <select
               value={form.tipo}
-              onChange={(e) => atualizar('tipo', e.target.value)}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) => atualizar('tipo', e.target.value as EstabelecimentoTipo)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             >
               <option value="barbearia">Barbearia</option>
@@ -76,17 +89,17 @@ export default function Register() {
               <option value="consultorio">Consultório</option>
             </select>
           </div>
-          <Input label="Telefone" value={form.telefoneEstab} onChange={(e) => atualizar('telefoneEstab', e.target.value)} required />
-          <Input label="E-mail do estabelecimento" type="email" value={form.emailEstab} onChange={(e) => atualizar('emailEstab', e.target.value)} required />
-          <Input label="Endereço" value={form.endereco} onChange={(e) => atualizar('endereco', e.target.value)} className="sm:col-span-2" required />
+          <Input label="Telefone" value={form.telefoneEstab} onChange={(e: ChangeEvent<HTMLInputElement>) => atualizar('telefoneEstab', e.target.value)} required />
+          <Input label="E-mail do estabelecimento" type="email" value={form.emailEstab} onChange={(e: ChangeEvent<HTMLInputElement>) => atualizar('emailEstab', e.target.value)} required />
+          <Input label="Endereço" value={form.endereco} onChange={(e: ChangeEvent<HTMLInputElement>) => atualizar('endereco', e.target.value)} className="sm:col-span-2" required />
 
           <hr className="sm:col-span-2" />
           <p className="text-sm font-medium text-slate-700 sm:col-span-2">Administrador</p>
 
-          <Input label="Seu nome" value={form.nomeAdmin} onChange={(e) => atualizar('nomeAdmin', e.target.value)} required />
-          <Input label="Seu telefone" value={form.telefoneAdmin} onChange={(e) => atualizar('telefoneAdmin', e.target.value)} required />
-          <Input label="Seu e-mail" type="email" value={form.emailAdmin} onChange={(e) => atualizar('emailAdmin', e.target.value)} required />
-          <Input label="Senha" type="password" value={form.senha} onChange={(e) => atualizar('senha', e.target.value)} required />
+          <Input label="Seu nome" value={form.nomeAdmin} onChange={(e: ChangeEvent<HTMLInputElement>) => atualizar('nomeAdmin', e.target.value)} required />
+          <Input label="Seu telefone" value={form.telefoneAdmin} onChange={(e: ChangeEvent<HTMLInputElement>) => atualizar('telefoneAdmin', e.target.value)} required />
+          <Input label="Seu e-mail" type="email" value={form.emailAdmin} onChange={(e: ChangeEvent<HTMLInputElement>) => atualizar('emailAdmin', e.target.value)} required />
+          <Input label="Senha" type="password" value={form.senha} onChange={(e: ChangeEvent<HTMLInputElement>) => atualizar('senha', e.target.value)} required />
 
           {erro && <p className="text-sm text-red-600 sm:col-span-2">{erro}</p>}
           <Button type="submit" className="sm:col-span-2" disabled={carregando}>

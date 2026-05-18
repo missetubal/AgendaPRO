@@ -10,7 +10,8 @@ import {
 } from 'recharts';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useAgendamento } from '../../hooks/useAgendamento";
+import { useAgendamento } from '../../hooks/useAgendamento';
+import { DashboardDados } from '@/types';
 
 const STATUS_CORES = {
   pendente: 'bg-yellow-100 text-yellow-800',
@@ -21,7 +22,7 @@ const STATUS_CORES = {
 
 export default function Dashboard() {
   const { buscarDashboard } = useAgendamento();
-  const [dados, setDados] = useState(null);
+  const [dados, setDados] = useState<DashboardDados | null>(null);
 
   useEffect(() => {
     buscarDashboard().then(setDados).catch(console.error);

@@ -4,7 +4,7 @@ import Button from '../ui/Button';
 
 import { useLocation } from 'react-router-dom';
 
-const TITULOS = {
+const TITULOS: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/agendamentos': 'Agenda',
   '/colaboradores': 'Colaboradores',

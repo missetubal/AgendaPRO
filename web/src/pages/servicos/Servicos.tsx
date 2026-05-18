@@ -1,14 +1,22 @@
-import { useEffect, useState } from 'react';
-import api from '../../services/api";
-import Button from '../../components/ui/Button";
-import Modal from '../../components/ui/Modal";
-import Input from '../../components/ui/Input";
+import { useEffect, useState, FormEvent, ChangeEvent } from 'react';
+import api from '../../services/api';
+import Button from '../../components/ui/Button';
+import Modal from '../../components/ui/Modal';
+import Input from '../../components/ui/Input';
+import { Servico } from '../../types';
+
+interface ServicoForm {
+  nome: string;
+  descricao: string;
+  duracao: number;
+  preco: number;
+}
 
 export default function Servicos() {
-  const [lista, setLista] = useState([]);
+  const [lista, setLista] = useState<Servico[]>([]);
   const [modalAberto, setModalAberto] = useState(false);
-  const [editando, setEditando] = useState(null);
-  const [form, setForm] = useState({ nome: '', descricao: '', duracao: 30, preco: 0 });
+  const [editando, setEditando] = useState<Servico | null>(null);
+  const [form, setForm] = useState<ServicoForm>({ nome: '', descricao: '', duracao: 30, preco: 0 });
 
   async function carregar() {
     const { data } = await api.get('/servicos');
@@ -19,7 +27,7 @@ export default function Servicos() {
     carregar().catch(console.error);
   }, []);
 
-  async function salvar(e) {
+  async function salvar(e: FormEvent) {
     e.preventDefault();
     if (editando) {
       await api.put(`/servicos/${editando.id}`, form);
@@ -30,7 +38,7 @@ export default function Servicos() {
     carregar();
   }
 
-  async function toggleAtivo(serv) {
+  async function toggleAtivo(serv: Servico) {
     await api.put(`/servicos/${serv.id}`, { ativo: !serv.ativo });
     carregar();
   }
@@ -72,7 +80,16 @@ export default function Servicos() {
                   </label>
                   <button
                     className="text-primary-600 hover:underline"
-                    onClick={() => { setEditando(s); setForm(s); setModalAberto(true); }}
+                    onClick={() => {
+                      setEditando(s);
+                      setForm({
+                        nome: s.nome,
+                        descricao: s.descricao || '',
+                        duracao: s.duracao,
+                        preco: s.preco
+                      });
+                      setModalAberto(true);
+                    }}
                   >
                     Editar
                   </button>
@@ -85,10 +102,10 @@ export default function Servicos() {
 
       <Modal aberto={modalAberto} titulo={editando ? 'Editar serviço' : 'Novo serviço'} onFechar={() => setModalAberto(false)}>
         <form onSubmit={salvar} className="space-y-4">
-          <Input label="Nome" value={form.nome} onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))} required />
-          <Input label="Descrição" value={form.descricao || ''} onChange={(e) => setForm((f) => ({ ...f, descricao: e.target.value }))} />
-          <Input label="Duração (min)" type="number" value={form.duracao} onChange={(e) => setForm((f) => ({ ...f, duracao: Number(e.target.value) }))} required />
-          <Input label="Preço (R$)" type="number" step="0.01" value={form.preco} onChange={(e) => setForm((f) => ({ ...f, preco: Number(e.target.value) }))} required />
+          <Input label="Nome" value={form.nome} onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, nome: e.target.value }))} required />
+          <Input label="Descrição" value={form.descricao || ''} onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, descricao: e.target.value }))} />
+          <Input label="Duração (min)" type="number" value={form.duracao} onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, duracao: Number(e.target.value) }))} required />
+          <Input label="Preço (R$)" type="number" step="0.01" value={form.preco} onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, preco: Number(e.target.value) }))} required />
           <Button type="submit" className="w-full">Salvar</Button>
         </form>
       </Modal>

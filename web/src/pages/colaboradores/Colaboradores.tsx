@@ -1,15 +1,24 @@
-import { useEffect, useState } from 'react';
-import api from '../../services/api";
-import Button from '../../components/ui/Button";
-import Modal from '../../components/ui/Modal";
-import Input from '../../components/ui/Input";
+import { useEffect, useState, FormEvent, ChangeEvent } from 'react';
+import api from '../../services/api';
+import Button from '../../components/ui/Button';
+import Modal from '../../components/ui/Modal';
+import Input from '../../components/ui/Input';
+import { Colaborador, Servico } from '../../types';
+
+interface ColaboradorForm {
+  nome: string;
+  email: string;
+  senha?: string;
+  telefone: string;
+  servicoIds: string[];
+}
 
 export default function Colaboradores() {
-  const [lista, setLista] = useState([]);
-  const [servicos, setServicos] = useState([]);
+  const [lista, setLista] = useState<Colaborador[]>([]);
+  const [servicos, setServicos] = useState<Servico[]>([]);
   const [modalAberto, setModalAberto] = useState(false);
-  const [editando, setEditando] = useState(null);
-  const [form, setForm] = useState({
+  const [editando, setEditando] = useState<Colaborador | null>(null);
+  const [form, setForm] = useState<ColaboradorForm>({
     nome: '',
     email: '',
     senha: '',
@@ -30,9 +39,9 @@ export default function Colaboradores() {
     carregar().catch(console.error);
   }, []);
 
-  async function salvar(e) {
+  async function salvar(e: FormEvent) {
     e.preventDefault();
-    const payload = { ...form, servicoIds: form.servicoIds };
+    const payload = { ...form };
     if (editando) {
       await api.put(`/colaboradores/${editando.id}`, payload);
     } else {
@@ -43,12 +52,12 @@ export default function Colaboradores() {
     carregar();
   }
 
-  async function toggleAtivo(col) {
+  async function toggleAtivo(col: Colaborador) {
     await api.put(`/colaboradores/${col.id}`, { ativo: !col.ativo });
     carregar();
   }
 
-  function abrirEditar(col) {
+  function abrirEditar(col: Colaborador) {
     setEditando(col);
     setForm({
       nome: col.nome,
@@ -100,11 +109,11 @@ export default function Colaboradores() {
 
       <Modal aberto={modalAberto} titulo={editando ? 'Editar colaborador' : 'Novo colaborador'} onFechar={() => setModalAberto(false)}>
         <form onSubmit={salvar} className="space-y-4">
-          <Input label="Nome" value={form.nome} onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))} required />
-          <Input label="E-mail" type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required />
-          <Input label="Telefone" value={form.telefone} onChange={(e) => setForm((f) => ({ ...f, telefone: e.target.value }))} required />
+          <Input label="Nome" value={form.nome} onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, nome: e.target.value }))} required />
+          <Input label="E-mail" type="email" value={form.email} onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, email: e.target.value }))} required />
+          <Input label="Telefone" value={form.telefone} onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, telefone: e.target.value }))} required />
           {!editando && (
-            <Input label="Senha" type="password" value={form.senha} onChange={(e) => setForm((f) => ({ ...f, senha: e.target.value }))} required />
+            <Input label="Senha" type="password" value={form.senha || ''} onChange={(e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, senha: e.target.value }))} required />
           )}
           <div>
             <p className="mb-2 text-sm font-medium">Serviços oferecidos</p>
@@ -113,7 +122,7 @@ export default function Colaboradores() {
                 <input
                   type="checkbox"
                   checked={form.servicoIds.includes(s.id)}
-                  onChange={(e) => {
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
                     setForm((f) => ({
                       ...f,
                       servicoIds: e.target.checked

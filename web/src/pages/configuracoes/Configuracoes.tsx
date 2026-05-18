@@ -1,15 +1,25 @@
-import { useEffect, useState } from 'react';
-import api from '../../services/api";
-import { useAuthStore } from '../../store/auth.store";
-import Button from '../../components/ui/Button";
-import Input from '../../components/ui/Input";
+import { useEffect, useState, FormEvent, ChangeEvent } from 'react';
+
+import api from '../../services/api';
+import { useAuthStore } from '../../store/auth.store';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import { Estabelecimento } from '../../types';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
+interface HorarioFuncionamento {
+  id?: string;
+  diaSemana: number;
+  horaAbertura: string;
+  horaFechamento: string;
+  ativo: boolean;
+}
+
 export default function Configuracoes() {
   const estabelecimento = useAuthStore((s) => s.estabelecimento);
-  const [dados, setDados] = useState(null);
-  const [horarios, setHorarios] = useState([]);
+  const [dados, setDados] = useState<Estabelecimento | null>(null);
+  const [horarios, setHorarios] = useState<HorarioFuncionamento[]>([]);
   const [salvando, setSalvando] = useState(false);
   const [mensagem, setMensagem] = useState('');
 
@@ -24,18 +34,21 @@ export default function Configuracoes() {
     });
   }, [estabelecimento?.id]);
 
-  async function salvarDados(e) {
+  async function salvarDados(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSalvando(true);
     try {
-      await api.put(`/estabelecimento/${estabelecimento.id}`, dados);
-      setMensagem('Dados salvos com sucesso');
+      if(estabelecimento && dados){
+        await api.put(`/estabelecimento/${estabelecimento.id}`, dados);
+        setMensagem('Dados salvos com sucesso');
+      }
     } finally {
       setSalvando(false);
     }
   }
 
   async function salvarHorarios() {
+    if (!estabelecimento) return;
     setSalvando(true);
     try {
       await api.put(`/estabelecimento/${estabelecimento.id}/horarios`, { horarios });
@@ -54,10 +67,10 @@ export default function Configuracoes() {
       <section className="rounded-xl border border-slate-200 bg-white p-6">
         <h2 className="mb-4 text-lg font-semibold">Dados gerais</h2>
         <form onSubmit={salvarDados} className="space-y-4">
-          <Input label="Nome" value={dados.nome} onChange={(e) => setDados((d) => ({ ...d, nome: e.target.value }))} />
-          <Input label="Telefone" value={dados.telefone} onChange={(e) => setDados((d) => ({ ...d, telefone: e.target.value }))} />
-          <Input label="Endereço" value={dados.endereco} onChange={(e) => setDados((d) => ({ ...d, endereco: e.target.value }))} />
-          <Input label="URL do logo" value={dados.logo || ''} onChange={(e) => setDados((d) => ({ ...d, logo: e.target.value }))} />
+          <Input label="Nome" value={dados.nome} onChange={(e: ChangeEvent<HTMLInputElement>) => setDados((d) => d ? ({ ...d, nome: e.target.value }) : null)} />
+          <Input label="Telefone" value={dados.telefone} onChange={(e: ChangeEvent<HTMLInputElement>) => setDados((d) => d ? ({ ...d, telefone: e.target.value }) : null)} />
+          <Input label="Endereço" value={dados.endereco} onChange={(e: ChangeEvent<HTMLInputElement>) => setDados((d) => d ? ({ ...d, endereco: e.target.value }) : null)} />
+          <Input label="URL do logo" value={dados.logo || ''} onChange={(e: ChangeEvent<HTMLInputElement>) => setDados((d) => d ? ({ ...d, logo: e.target.value }) : null)} />
           <Button type="submit" disabled={salvando}>Salvar dados</Button>
         </form>
       </section>
@@ -71,7 +84,7 @@ export default function Configuracoes() {
               <input
                 type="time"
                 value={h.horaAbertura}
-                onChange={(e) => {
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   const novo = [...horarios];
                   novo[i] = { ...h, horaAbertura: e.target.value };
                   setHorarios(novo);
@@ -81,7 +94,7 @@ export default function Configuracoes() {
               <input
                 type="time"
                 value={h.horaFechamento}
-                onChange={(e) => {
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   const novo = [...horarios];
                   novo[i] = { ...h, horaFechamento: e.target.value };
                   setHorarios(novo);
@@ -92,7 +105,7 @@ export default function Configuracoes() {
                 <input
                   type="checkbox"
                   checked={h.ativo}
-                  onChange={(e) => {
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
                     const novo = [...horarios];
                     novo[i] = { ...h, ativo: e.target.checked };
                     setHorarios(novo);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, FormEvent, ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import Button from '../../components/ui/Button';
@@ -11,13 +11,13 @@ export default function Login() {
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(false);
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErro('');
     setCarregando(true);
     try {
       await fazerLogin(email, senha);
-    } catch (err) {
+    } catch (err: any) {
       setErro(err.response?.data?.mensagem || 'Falha no login');
     } finally {
       setCarregando(false);
@@ -35,14 +35,14 @@ export default function Login() {
             label="E-mail"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
             required
           />
           <Input
             label="Senha"
             type="password"
             value={senha}
-            onChange={(e) => setSenha(e.target.value)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setSenha(e.target.value)}
             required
           />
           {erro && <p className="text-sm text-red-600">{erro}</p>}
